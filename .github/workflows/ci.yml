@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - run: make test
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker compose up --build --detach
+      - name: Wait for Airflow
+        run: timeout 180 sh -c 'until curl -fs localhost:8080/api/v2/monitor/health; do sleep 5; done'
+      - name: Run the DAG
+        run: docker compose exec -T airflow airflow dags test weekly_forecast
+      - name: Ask the API for a forecast
+        run: curl -fsS "localhost:8000/forecast?country=United%20Kingdom&stock_code=85123A"
+      - if: failure()
+        run: docker compose logs --tail 100
