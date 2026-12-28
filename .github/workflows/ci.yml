@@ -23,11 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - run: docker compose up --build --detach
-      - name: Wait for Airflow
-        run: timeout 180 sh -c 'until curl -fs localhost:8080/api/v2/monitor/health; do sleep 5; done'
-      - name: Run the DAG
-        run: docker compose exec -T airflow airflow dags test weekly_forecast
-      - name: Ask the API for a forecast
-        run: curl -fsS "localhost:8000/forecast?country=United%20Kingdom&stock_code=85123A"
+      # Airflow starts the first run by itself, and the API answers 503 until there is a model
+      - name: Wait for a forecast
+        run: |
+          timeout 900 sh -c 'until curl -fsS "$URL"; do sleep 10; done'
+        env:
+          URL: "http://localhost:8000/forecast?country=United%20Kingdom&stock_code=85123A"
       - if: failure()
         run: docker compose logs --tail 100

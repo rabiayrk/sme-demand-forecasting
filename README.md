@@ -34,7 +34,9 @@ With Docker:
 docker compose up --build
 ```
 
-Open Airflow at http://localhost:8080 and trigger `weekly_forecast`. The `as_of` field lets you go back in time: with `2011-06-05` the pipeline ignores everything after that day.
+The first run starts by itself and takes a few minutes. You can follow it in Airflow at http://localhost:8080, and the API is ready on port 8000 when it finishes.
+
+To go back in time, trigger `weekly_forecast` with a date in the `as_of` field. With `2011-06-05` the pipeline ignores everything after that day.
 
 Without Docker you need [uv](https://docs.astral.sh/uv/):
 
