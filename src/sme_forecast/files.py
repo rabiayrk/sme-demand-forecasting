@@ -6,7 +6,7 @@ from pathlib import Path
 
 @contextmanager
 def replacing(path: Path) -> Iterator[Path]:
-    """Write to a temp file, then swap it in, so readers never see half a file."""
+    """Write to a temp file first, so nobody reads a half-written one."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     try:
